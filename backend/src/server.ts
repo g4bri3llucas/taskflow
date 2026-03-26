@@ -5,6 +5,7 @@ import authRoutes from './routes/auth.routes';
 import boardRoutes from './routes/board.routes';
 import listRoutes from './routes/list.routes';
 import cardRoutes from './routes/card.routes';
+import commentRoutes from './routes/comment.routes';
 
 dotenv.config();
 
@@ -25,6 +26,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/boards', boardRoutes);
 app.use('/api', listRoutes);
 app.use('/api', cardRoutes);
+app.use('/api', commentRoutes);
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
