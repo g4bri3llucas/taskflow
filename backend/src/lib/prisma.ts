@@ -1,5 +1,8 @@
-import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
