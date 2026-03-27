@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma';
+import { emitToBoard } from '../lib/socket';
 
 interface CreateCardData {
   title: string;
@@ -46,6 +47,8 @@ export class CardService {
         _count: { select: { comments: true } },
       },
     });
+
+    emitToBoard(list.boardId, 'card:created', { card, listId });
     return card;
   }
 
@@ -68,6 +71,8 @@ export class CardService {
         _count: { select: { comments: true } },
       },
     });
+
+    emitToBoard(card.list.boardId, 'card:updated', updated);
     return updated;
   }
 
@@ -80,6 +85,7 @@ export class CardService {
     await this.checkMember(card.list.boardId, userId);
 
     await prisma.card.delete({ where: { id: cardId } });
+    emitToBoard(card.list.boardId, 'card:deleted', { cardId, listId: card.listId });
   }
 
   async move(cardId: string, userId: string, data: MoveCardData) {
@@ -95,14 +101,17 @@ export class CardService {
 
     const updated = await prisma.card.update({
       where: { id: cardId },
-      data: {
-        listId: data.listId,
-        position: data.position,
-      },
+      data: { listId: data.listId, position: data.position },
       include: {
         assignee: { select: { id: true, name: true, email: true, avatar: true } },
         _count: { select: { comments: true } },
       },
+    });
+
+    emitToBoard(card.list.boardId, 'card:moved', {
+      card: updated,
+      fromListId: card.listId,
+      toListId: data.listId,
     });
     return updated;
   }
@@ -117,6 +126,8 @@ export class CardService {
         prisma.card.update({ where: { id }, data: { position } })
       )
     );
+
+    emitToBoard(list.boardId, 'cards:reordered', { listId, cards });
   }
 
   async findById(cardId: string, userId: string) {
@@ -136,7 +147,6 @@ export class CardService {
 
     if (!card) throw new Error('Card não encontrado');
     await this.checkMember(card.list.boardId, userId);
-
     return card;
   }
 

@@ -1,4 +1,5 @@
 import { prisma } from '../lib/prisma';
+import { emitToBoard } from '../lib/socket';
 
 export class CommentService {
   async create(cardId: string, userId: string, content: string) {
@@ -15,6 +16,8 @@ export class CommentService {
         author: { select: { id: true, name: true, email: true, avatar: true } },
       },
     });
+
+    emitToBoard(card.list.boardId, 'comment:created', { comment, cardId });
     return comment;
   }
 
@@ -26,14 +29,13 @@ export class CommentService {
     if (!card) throw new Error('Card não encontrado');
     await this.checkMember(card.list.boardId, userId);
 
-    const comments = await prisma.comment.findMany({
+    return prisma.comment.findMany({
       where: { cardId },
       orderBy: { createdAt: 'asc' },
       include: {
         author: { select: { id: true, name: true, email: true, avatar: true } },
       },
     });
-    return comments;
   }
 
   async update(commentId: string, userId: string, content: string) {
