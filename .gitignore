@@ -1,4 +1,14 @@
-"node_modules" 
-".env" 
-"dist" 
-".next" 
+# dependencies
+node_modules
+
+# environment
+.env
+.env.local
+
+# build
+dist
+.next
+
+# logs
+*.log
+npm-debug.log*
