@@ -122,7 +122,19 @@ export function ListColumn({ list, onCardCreated, onListDeleted }: Props) {
       <div ref={setNodeRef} className="flex-1 overflow-y-auto px-2 space-y-2 pb-2">
         <SortableContext items={list.cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
           {list.cards.map((card) => (
-            <CardItem key={card.id} card={card} />
+            <CardItem
+              key={card.id}
+              card={card}
+              onUpdated={(updatedCard) => {
+                list.cards = list.cards.map((c) =>
+                  c.id === updatedCard.id ? updatedCard : c
+                );
+              }}
+              onDeleted={(cardId) => {
+                list.cards = list.cards.filter((c) => c.id !== cardId);
+                onListDeleted();
+              }}
+            />
           ))}
         </SortableContext>
       </div>
